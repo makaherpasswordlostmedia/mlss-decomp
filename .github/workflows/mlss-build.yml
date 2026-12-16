@@ -14,7 +14,6 @@ jobs:
         with: { repository: '${{ inputs.decomp_repo || github.repository }}' }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
-      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.7" }
       - name: unpack port
@@ -35,7 +34,9 @@ jobs:
       - name: decomp -> wasm -> wasm2c
         run: bash port/build_wasm.sh
       - name: sdk bits
-        run: sdkmanager "platforms;android-34" "ndk;26.3.11579264" "cmake;3.22.1" >/dev/null
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "ndk;26.3.11579264" "cmake;3.22.1" >/dev/null
       - name: apk
         run: cd android && gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
